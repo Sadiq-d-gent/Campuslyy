@@ -3,9 +3,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Bookmark, FileText, Download, X, Trash2, Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import BottomNav from "@/components/BottomNav";
 import PullToRefresh from "@/components/PullToRefresh";
 import { CardSkeleton } from "@/components/PageSkeleton";
+import MainLayout from "@/components/MainLayout";
 
 const BookmarksPage = () => {
   const [savedQuestions, setSavedQuestions] = useState<any[]>([]);
@@ -37,30 +37,33 @@ const BookmarksPage = () => {
     setLoading(false);
   }, []);
 
-  useEffect(() => { loadSaved(); }, [loadSaved]);
+  useEffect(() => {
+    loadSaved();
+  }, [loadSaved]);
 
-  const handleRefresh = async () => { await loadSaved(); };
+  const handleRefresh = async () => {
+    await loadSaved();
+  };
 
   const removeSaved = async (questionId: string) => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
     await supabase.from("saved_items").delete().eq("user_id", user.id).eq("item_id", questionId).eq("item_type", "past_question");
-    setSavedQuestions(prev => prev.filter(q => q.id !== questionId));
+    setSavedQuestions((prev) => prev.filter((q) => q.id !== questionId));
     toast({ title: "Removed from bookmarks" });
   };
 
-  const filtered = savedQuestions.filter(q => {
+  const filtered = savedQuestions.filter((q) => {
     if (!search) return true;
     const s = search.toLowerCase();
     return q.course_code?.toLowerCase().includes(s) || q.title?.toLowerCase().includes(s) || q.department?.toLowerCase().includes(s);
   });
 
   return (
-    <div className="min-h-screen bg-background pb-24 md:pb-8">
-      <div className="w-full md:max-w-3xl md:mx-auto md:min-h-screen md:border-x md:border-border/60 md:shadow-[0_0_0_1px_hsl(var(--border)/0.2)]">
-      <div className="gradient-primary pt-14 pb-6 px-6 rounded-b-[2rem]">
-        <h1 className="text-2xl font-bold text-primary-foreground">Bookmarks</h1>
-        <p className="text-primary-foreground/70 text-sm mt-1">Your saved past questions</p>
+    <MainLayout
+      title="Bookmarks"
+      subtitle="Your saved past questions"
+      headerChildren={
         <div className="relative mt-4">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary-foreground/50" />
           <input
@@ -70,12 +73,12 @@ const BookmarksPage = () => {
             className="w-full h-12 pl-12 pr-4 rounded-2xl bg-primary-foreground/15 text-primary-foreground placeholder:text-primary-foreground/40 border-0 outline-none text-sm backdrop-blur-sm"
           />
         </div>
-      </div>
-
+      }
+    >
       <PullToRefresh onRefresh={handleRefresh}>
-        <div className="px-5 mt-4 space-y-3">
+        <div className="px-5 mt-4 space-y-8">
           {loading ? (
-            [1, 2, 3].map(i => <CardSkeleton key={i} />)
+            [1, 2, 3].map((i) => <CardSkeleton key={i} />)
           ) : filtered.length === 0 ? (
             <div className="text-center py-12">
               <Bookmark className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
@@ -89,17 +92,17 @@ const BookmarksPage = () => {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.03 }}
-                className="bg-card rounded-2xl p-4 shadow-card cursor-pointer"
+                className="bg-card rounded-2xl p-6 shadow-card cursor-pointer"
                 onClick={() => setDetailQuestion(q)}
               >
-                <div className="flex items-start justify-between">
+                <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="px-2 py-0.5 rounded-lg bg-accent text-accent-foreground text-xs font-semibold">{q.course_code}</span>
                       <span className="text-xs text-muted-foreground">{q.year}</span>
                     </div>
                     <p className="text-sm font-medium text-foreground truncate">{q.title}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">{q.department} · {q.level} Level</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{q.department} - {q.level} Level</p>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     <button type="button" aria-label="Remove bookmark" onClick={(e) => { e.stopPropagation(); removeSaved(q.id); }} className="w-9 h-9 rounded-xl flex items-center justify-center">
@@ -116,14 +119,22 @@ const BookmarksPage = () => {
         </div>
       </PullToRefresh>
 
-      {/* Question Detail Popup */}
       <AnimatePresence>
         {detailQuestion && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             className="fixed inset-0 bg-foreground/40 backdrop-blur-sm z-50 flex items-center justify-center px-6"
-            onClick={() => setDetailQuestion(null)}>
-            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()} className="bg-card rounded-3xl p-6 shadow-elevated w-full max-w-sm">
+            onClick={() => setDetailQuestion(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-card rounded-3xl p-6 shadow-elevated w-full max-w-sm"
+            >
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-bold text-foreground">Question Details</h3>
                 <button type="button" aria-label="Close question details" onClick={() => setDetailQuestion(null)}><X className="w-5 h-5 text-muted-foreground" /></button>
@@ -138,7 +149,7 @@ const BookmarksPage = () => {
                     <p className="text-sm text-muted-foreground">{detailQuestion.title}</p>
                   </div>
                 </div>
-                <div className="bg-muted rounded-2xl p-4 space-y-2">
+                <div className="bg-muted rounded-2xl p-6 space-y-2">
                   <DetailRow label="Department" value={detailQuestion.department} />
                   <DetailRow label="Level" value={`${detailQuestion.level} Level`} />
                   <DetailRow label="Year" value={String(detailQuestion.year)} />
@@ -153,11 +164,7 @@ const BookmarksPage = () => {
           </motion.div>
         )}
       </AnimatePresence>
-
-      </div>
-
-      <BottomNav />
-    </div>
+    </MainLayout>
   );
 };
 

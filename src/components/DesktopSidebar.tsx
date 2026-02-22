@@ -12,16 +12,16 @@ const tabs = [
 
 const DesktopSidebar = () => {
   return (
-    <aside className="hidden md:flex md:w-[240px] md:shrink-0 md:sticky md:top-0 md:h-screen border-r border-border/70 bg-card/60 backdrop-blur-sm">
-      <div className="w-full p-4 flex flex-col gap-4">
-        <div className="h-14 px-3 flex items-center gap-3 rounded-xl gradient-primary">
+    <aside className="hidden md:flex md:w-[240px] md:shrink-0 md:sticky md:top-0 md:h-screen border-r border-border/70 bg-card/70 backdrop-blur-sm">
+      <div className="w-full px-4 py-6 flex flex-col">
+        <div className="h-14 px-3 rounded-xl gradient-primary flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-primary-foreground/20 flex items-center justify-center">
             <GraduationCap className="w-4 h-4 text-primary-foreground" />
           </div>
           <span className="text-sm font-bold text-primary-foreground">Campusly</span>
         </div>
 
-        <nav className="flex flex-col gap-1" aria-label="Desktop Navigation">
+        <nav className="mt-6 flex flex-col space-y-2" aria-label="Desktop Navigation">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             return (
@@ -31,13 +31,15 @@ const DesktopSidebar = () => {
                 aria-label={tab.label}
                 className={({ isActive }) =>
                   cn(
-                    "h-11 px-3 rounded-xl flex items-center gap-3 text-sm font-medium transition-colors",
-                    isActive ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    "h-11 px-3 rounded-lg border-l-2 flex items-center gap-3 text-sm font-medium transition-colors",
+                    isActive
+                      ? "border-primary bg-accent/55 text-accent-foreground"
+                      : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                   )
                 }
               >
-                <Icon className="w-4 h-4" />
-                <span>{tab.label}</span>
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="truncate">{tab.label}</span>
               </NavLink>
             );
           })}

@@ -8,10 +8,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "@/components/ThemeProvider";
-import BottomNav from "@/components/BottomNav";
 import PullToRefresh from "@/components/PullToRefresh";
 import { ProfileSkeleton } from "@/components/PageSkeleton";
 import ProfileCard from "@/components/ProfileCard";
+import MainLayout from "@/components/MainLayout";
 
 const departments = [
   "Computer Science", "Software Engineering", "Information Technology",
@@ -127,70 +127,78 @@ const ProfilePage = () => {
     toast({ title: val ? "Notifications enabled" : "Notifications disabled" });
   };
 
-  return (
-    <div className="min-h-screen bg-background pb-24 md:pb-8">
-      <div className="w-full md:max-w-3xl md:mx-auto md:min-h-screen md:border-x md:border-border/60 md:shadow-[0_0_0_1px_hsl(var(--border)/0.2)]">
-      <div className="gradient-primary pt-14 pb-12 px-6 rounded-b-[2rem] flex flex-col items-center relative">
-        <div className="absolute top-14 right-6 flex items-center gap-2">
-          <button type="button" aria-label="Open profile card" onClick={() => setShowCard(true)}>
-            <Share2 className="w-5 h-5 text-primary-foreground/70" />
-          </button>
-          <button type="button" aria-label="Edit profile" onClick={openEdit}>
-            <Edit3 className="w-5 h-5 text-primary-foreground/70" />
-          </button>
-        </div>
-        <label className="relative cursor-pointer">
-          <div className="w-20 h-20 rounded-full bg-primary-foreground/20 flex items-center justify-center mb-3 overflow-hidden">
-            {profile?.avatar_url ? (
-              <img src={profile.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
-            ) : (
-              <User className="w-10 h-10 text-primary-foreground" />
-            )}
-          </div>
-          <div className="absolute bottom-2 right-0 w-7 h-7 rounded-full bg-card flex items-center justify-center shadow-card">
-            <Camera className="w-3.5 h-3.5 text-foreground" />
-          </div>
-          <input type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
-        </label>
-        <h1 className="text-xl font-bold text-primary-foreground">{profile?.full_name || "Student"}</h1>
-        <p className="text-primary-foreground/70 text-sm">{profile?.department || "No department set"}</p>
-      </div>
+  const headerRightContent = (
+    <div className="flex items-center gap-2">
+      <button type="button" aria-label="Open profile card" onClick={() => setShowCard(true)} className="w-10 h-10 rounded-xl bg-primary-foreground/20 flex items-center justify-center">
+        <Share2 className="w-5 h-5 text-primary-foreground/70" />
+      </button>
+      <button type="button" aria-label="Edit profile" onClick={openEdit} className="w-10 h-10 rounded-xl bg-primary-foreground/20 flex items-center justify-center">
+        <Edit3 className="w-5 h-5 text-primary-foreground/70" />
+      </button>
+    </div>
+  );
 
+  const headerProfileSection = (
+    <div className="mt-2 flex items-center gap-3 min-w-0">
+      <label className="relative cursor-pointer">
+        <div className="w-12 h-12 rounded-full bg-primary-foreground/20 flex items-center justify-center overflow-hidden">
+          {profile?.avatar_url ? (
+            <img src={profile.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
+          ) : (
+            <User className="w-6 h-6 text-primary-foreground" />
+          )}
+        </div>
+        <div className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-card flex items-center justify-center shadow-card">
+          <Camera className="w-3 h-3 text-foreground" />
+        </div>
+        <input type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
+      </label>
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-primary-foreground truncate">{profile?.full_name || "Student"}</p>
+        <p className="text-xs text-primary-foreground/70 truncate">{profile?.department || "No department set"}</p>
+      </div>
+    </div>
+  );
+
+  return (
+    <MainLayout
+      title="Profile"
+      subtitle="Your academic profile and settings"
+      rightContent={headerRightContent}
+      profileSection={headerProfileSection}
+    >
       <PullToRefresh onRefresh={load}>
-        <div className="px-5 -mt-4 space-y-4">
+        <div className="px-5 mt-4 space-y-8">
           {loading ? (
             <ProfileSkeleton />
           ) : (
             <>
-              {/* Stats */}
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-card rounded-2xl p-5 shadow-card">
-                <div className="grid grid-cols-3 gap-4 text-center">
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-card rounded-2xl p-6 shadow-card">
+                <div className="grid grid-cols-3 gap-6 text-center">
                   <div><p className="text-2xl font-bold text-foreground">{uploadCount}</p><p className="text-xs text-muted-foreground">Uploads</p></div>
                   <div><p className="text-2xl font-bold text-foreground">{profile?.level || "-"}</p><p className="text-xs text-muted-foreground">Level</p></div>
                   <div><p className="text-2xl font-bold text-foreground">{profile?.school?.split(" ")[0] || "-"}</p><p className="text-xs text-muted-foreground">School</p></div>
                 </div>
               </motion.div>
 
-              {/* Info */}
               <div className="bg-card rounded-2xl shadow-card overflow-hidden">
                 <InfoRow icon={BookOpen} label="School" value={profile?.school || "-"} />
                 <InfoRow icon={FileText} label="Department" value={profile?.department || "-"} />
                 <InfoRow icon={User} label="Level" value={profile?.level ? `${profile.level} Level` : "-"} />
               </div>
 
-              {/* Bookmarks */}
               <div>
                 <h3 className="text-sm font-semibold text-foreground mb-2">Bookmarks</h3>
                 {bookmarkedQuestions.length === 0 ? (
-                  <div className="bg-card rounded-2xl p-5 shadow-card text-center">
+                  <div className="bg-card rounded-2xl p-6 shadow-card text-center">
                     <Bookmark className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
                     <p className="text-sm text-muted-foreground">No bookmarks yet</p>
                     <p className="text-xs text-muted-foreground mt-1">Saved questions will appear here.</p>
                   </div>
                 ) : (
-                  <div className="space-y-2">
+                  <div className="space-y-6">
                     {bookmarkedQuestions.map((q) => (
-                      <div key={q.id} className="bg-card rounded-2xl p-4 shadow-card">
+                      <div key={q.id} className="bg-card rounded-2xl p-6 shadow-card">
                         <div className="flex items-start gap-3">
                           <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center shrink-0">
                             <FileText className="w-5 h-5 text-accent-foreground" />
@@ -206,7 +214,6 @@ const ProfilePage = () => {
                 )}
               </div>
 
-              {/* Settings */}
               <div className="bg-card rounded-2xl shadow-card overflow-hidden">
                 <div className="flex items-center justify-between px-5 py-4 border-b border-border">
                   <div className="flex items-center gap-3">
@@ -230,7 +237,6 @@ const ProfilePage = () => {
                 </div>
               </div>
 
-              {/* Logout */}
               <Button onClick={handleLogout} variant="outline" className="w-full h-14 rounded-2xl text-destructive border-destructive/30 font-semibold">
                 <LogOut className="w-5 h-5 mr-2" />Log Out
               </Button>
@@ -239,7 +245,6 @@ const ProfilePage = () => {
         </div>
       </PullToRefresh>
 
-      {/* Edit Profile Modal */}
       <AnimatePresence>
         {showEdit && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -274,13 +279,8 @@ const ProfilePage = () => {
         )}
       </AnimatePresence>
 
-      {/* Profile Card Generator */}
       <ProfileCard open={showCard} onClose={() => setShowCard(false)} profile={profile} />
-
-      </div>
-
-      <BottomNav />
-    </div>
+    </MainLayout>
   );
 };
 
@@ -295,4 +295,3 @@ const InfoRow = ({ icon: Icon, label, value }: { icon: any; label: string; value
 );
 
 export default ProfilePage;
-

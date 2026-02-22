@@ -3,9 +3,9 @@ import { motion } from "framer-motion";
 import { ArrowLeft, Bell, Check } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
 import PullToRefresh from "@/components/PullToRefresh";
 import { CardSkeleton } from "@/components/PageSkeleton";
+import MainLayout from "@/components/MainLayout";
 
 const NotificationsPage = () => {
   const navigate = useNavigate();
@@ -20,13 +20,15 @@ const NotificationsPage = () => {
     setLoading(false);
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const markAllRead = async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
     await supabase.from("notifications").update({ is_read: true }).eq("user_id", user.id).eq("is_read", false);
-    setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
+    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
   };
 
   const timeAgo = (date: string) => {
@@ -38,26 +40,29 @@ const NotificationsPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-24 md:pb-8">
-      <div className="w-full md:max-w-3xl md:mx-auto md:min-h-screen md:border-x md:border-border/60 md:shadow-[0_0_0_1px_hsl(var(--border)/0.2)]">
-      <div className="gradient-primary pt-14 pb-6 px-6 rounded-b-[2rem]">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button type="button" aria-label="Go back" onClick={() => navigate(-1)} className="w-10 h-10 rounded-xl bg-primary-foreground/20 flex items-center justify-center">
-              <ArrowLeft className="w-5 h-5 text-primary-foreground" />
-            </button>
-            <h1 className="text-2xl font-bold text-primary-foreground">Notifications</h1>
-          </div>
-          <button onClick={markAllRead} className="text-xs font-medium text-primary-foreground/70 flex items-center gap-1">
-            <Check className="w-3.5 h-3.5" /> Mark all read
-          </button>
-        </div>
-      </div>
-
+    <MainLayout
+      title="Notifications"
+      subtitle="Updates from your campus activity"
+      leftContent={
+        <button
+          type="button"
+          aria-label="Go back"
+          onClick={() => navigate(-1)}
+          className="w-10 h-10 rounded-xl bg-primary-foreground/20 flex items-center justify-center"
+        >
+          <ArrowLeft className="w-5 h-5 text-primary-foreground" />
+        </button>
+      }
+      rightContent={
+        <button type="button" aria-label="Mark all notifications as read" onClick={markAllRead} className="text-xs font-medium text-primary-foreground/80 flex items-center gap-1">
+          <Check className="w-3.5 h-3.5" /> Mark all read
+        </button>
+      }
+    >
       <PullToRefresh onRefresh={load}>
-        <div className="px-5 mt-4 space-y-2">
+        <div className="px-5 mt-4 space-y-6">
           {loading ? (
-            [1, 2, 3].map(i => <CardSkeleton key={i} />)
+            [1, 2, 3].map((i) => <CardSkeleton key={i} />)
           ) : notifications.length === 0 ? (
             <div className="text-center py-12">
               <Bell className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
@@ -66,7 +71,7 @@ const NotificationsPage = () => {
           ) : (
             notifications.map((n, i) => (
               <motion.div key={n.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}
-                className={`rounded-2xl p-4 shadow-card ${n.is_read ? "bg-card" : "bg-accent"}`}>
+                className={`rounded-2xl p-6 shadow-card ${n.is_read ? "bg-card" : "bg-accent"}`}>
                 <div className="flex items-start gap-3">
                   <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
                     <Bell className="w-5 h-5 text-primary" />
@@ -83,8 +88,7 @@ const NotificationsPage = () => {
           )}
         </div>
       </PullToRefresh>
-      </div>
-    </div>
+    </MainLayout>
   );
 };
 

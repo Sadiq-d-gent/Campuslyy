@@ -25,12 +25,12 @@ const MainLayout = ({
   contentClassName,
 }: MainLayoutProps) => {
   return (
-    <div className="min-h-screen bg-background">
-      <div className="mx-auto flex min-h-screen w-full md:max-w-[1280px]">
+    <div className="min-h-screen bg-background md:bg-slate-950/15 dark:md:bg-slate-950/35">
+      <div className="min-h-screen md:flex">
         <DesktopSidebar />
 
-        <div className="flex-1 min-w-0">
-          <div className="w-full md:max-w-3xl md:mx-auto md:min-h-screen md:border-x md:border-border/60 md:shadow-[0_0_0_1px_hsl(var(--border)/0.2)]">
+        <div className="flex-1 min-w-0 md:px-8 md:py-8">
+          <div className="w-full md:max-w-5xl md:mx-auto md:bg-card/95 md:rounded-xl md:shadow-elevated md:border md:border-border/70 md:overflow-hidden">
             <CollapsibleHeader
               title={title}
               subtitle={subtitle}
@@ -41,7 +41,7 @@ const MainLayout = ({
               {headerChildren}
             </CollapsibleHeader>
 
-            <main className={cn("w-full max-w-3xl mx-auto px-4 md:px-8 pb-24 md:pb-8", contentClassName)}>{children}</main>
+            <main className={cn("w-full pb-24 md:pb-8", contentClassName)}>{children}</main>
           </div>
         </div>
       </div>
@@ -52,4 +52,3 @@ const MainLayout = ({
 };
 
 export default MainLayout;
-
